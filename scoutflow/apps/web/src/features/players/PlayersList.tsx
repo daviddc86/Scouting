@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import type { PlayerProfile } from '@scoutflow/shared-types';
 import { playersApi } from '../../lib/api/client';
+import { refLabel } from '../../lib/entity-ref';
 
 const STATUS_LABEL: Record<PlayerProfile['status'], string> = {
   draft: 'Borrador',
@@ -90,7 +91,7 @@ export function PlayersList({ onSelectPlayer, onNewPlayer }: Props) {
                   {player.alias ?? player.knownName ?? player.personalData?.fullName ?? 'Sin nombre'}
                 </div>
                 <div className="sf-player-meta">
-                  {player.currentClub} · {player.currentCategory} ·{' '}
+                  {refLabel(player.currentClub)} · {player.currentCategory} ·{' '}
                   {player.positions.map(p => (
                     <span key={p} className="sf-position" style={{ marginRight: '4px' }}>{p}</span>
                   ))}

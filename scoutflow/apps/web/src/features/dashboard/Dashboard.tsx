@@ -1,19 +1,32 @@
 import { useState, useEffect } from 'react';
-import type { PlayerProfile } from '@scoutflow/shared-types';
-import { playersApi } from '../../lib/api/client';
+import type { MatchProfile, PlayerProfile, TeamProfile } from '@scoutflow/shared-types';
+import { matchesApi, playersApi, teamsApi } from '../../lib/api/client';
+import { loadRecentViews } from '../../lib/recent-views';
+import { refLabel } from '../../lib/entity-ref';
 
 interface Props {
   onGoToPlayers: () => void;
   onNewPlayer: () => void;
+  onGoToTeams: () => void;
+  onGoToMatches: () => void;
+  onOpenRecent?: (type: 'player' | 'team' | 'match', id: string) => void;
 }
 
-export function Dashboard({ onGoToPlayers, onNewPlayer }: Props) {
+export function Dashboard({ onGoToPlayers, onNewPlayer, onGoToTeams, onGoToMatches, onOpenRecent }: Props) {
   const [players, setPlayers] = useState<PlayerProfile[]>([]);
+  const [teams, setTeams] = useState<TeamProfile[]>([]);
+  const [matches, setMatches] = useState<MatchProfile[]>([]);
   const [loading, setLoading] = useState(true);
+  const [recentViews, setRecentViews] = useState(loadRecentViews(8));
 
   useEffect(() => {
-    playersApi.list()
-      .then(r => setPlayers(r.data))
+    Promise.all([playersApi.list(), teamsApi.list(), matchesApi.list()])
+      .then(([p, t, m]) => {
+        setPlayers(p.data);
+        setTeams(t.data);
+        setMatches(m.data);
+        setRecentViews(loadRecentViews(8));
+      })
       .catch(console.error)
       .finally(() => setLoading(false));
   }, []);
@@ -50,6 +63,8 @@ export function Dashboard({ onGoToPlayers, onNewPlayer }: Props) {
       }}>
         {[
           { label: 'Total Jugadores', value: stats.total, color: 'var(--color-chalk)' },
+          { label: 'Equipos', value: teams.length, color: 'var(--color-interested)' },
+          { label: 'Partidos', value: matches.length, color: 'var(--color-priority)' },
           { label: 'Borradores', value: stats.draft, color: 'var(--color-text-muted)' },
           { label: 'Con Informe', value: stats.basicReport, color: 'var(--color-monitor)' },
           { label: 'Autorizados', value: stats.authorized, color: 'var(--color-interested)' },
@@ -103,26 +118,34 @@ export function Dashboard({ onGoToPlayers, onNewPlayer }: Props) {
             <table className="sf-table">
               <thead>
                 <tr>
-                  <th>Jugador</th>
-                  <th>Club</th>
-                  <th>Estado</th>
-                  <th>Modificado</th>
+                  <th>Tipo</th>
+                  <th>Nombre</th>
+                  <th>Detalle</th>
+                  <th>Visto</th>
                 </tr>
               </thead>
               <tbody>
-                {recent.map(p => (
-                  <tr key={p.id} style={{ cursor: 'pointer' }} onClick={onGoToPlayers}>
-                    <td style={{ color: 'var(--color-chalk)', fontWeight: 600 }}>
-                      {p.alias ?? p.knownName ?? '—'}
+                {recentViews.map(item => (
+                  <tr
+                    key={`${item.type}-${item.id}`}
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => onOpenRecent?.(item.type, item.id)}
+                  >
+                    <td style={{ color: 'var(--color-worn)', fontWeight: 600 }}>
+                      {item.type.toUpperCase()}
                     </td>
-                    <td style={{ fontSize: '0.8125rem' }}>{p.currentClub}</td>
                     <td>
-                      <span className={`sf-badge sf-badge--${p.status}`}>
-                        {p.status.replace('_', ' ')}
-                      </span>
+                      {item.label}
+                    </td>
+                    <td style={{ fontSize: '0.8125rem' }}>
+                      {item.type === 'player'
+                        ? refLabel(players.find((p) => p.id === item.id)?.currentClub)
+                        : item.type === 'team'
+                          ? teams.find((t) => t.id === item.id)?.category ?? '—'
+                          : matches.find((m) => m.id === item.id)?.competition ?? '—'}
                     </td>
                     <td className="sf-text-mono" style={{ fontSize: '0.75rem' }}>
-                      {new Date(p.updatedAt).toLocaleDateString('es-ES')}
+                      {new Date(item.viewedAt).toLocaleDateString('es-ES')}
                     </td>
                   </tr>
                 ))}
@@ -140,6 +163,12 @@ export function Dashboard({ onGoToPlayers, onNewPlayer }: Props) {
             <div className="sf-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
               <button className="sf-btn sf-btn--primary" onClick={onNewPlayer} style={{ width: '100%' }}>
                 + Nuevo Jugador
+              </button>
+              <button className="sf-btn sf-btn--secondary" onClick={onGoToTeams} style={{ width: '100%' }}>
+                + Nuevo / Ver Equipos
+              </button>
+              <button className="sf-btn sf-btn--secondary" onClick={onGoToMatches} style={{ width: '100%' }}>
+                + Nuevo / Ver Partidos
               </button>
               <button className="sf-btn sf-btn--secondary" onClick={onGoToPlayers} style={{ width: '100%' }}>
                 Ver todos los perfiles

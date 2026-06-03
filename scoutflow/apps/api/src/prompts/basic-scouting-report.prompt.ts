@@ -8,6 +8,11 @@ const RECOMMENDATION_LABELS: Record<string, string> = {
   sign_now: 'Fichar inmediatamente',
 };
 
+function refLabel(ref: PlayerProfile['currentClub']): string {
+  if (!ref) return 'Sin club';
+  return ref.kind === 'id' ? (ref.label ?? ref.id) : ref.name;
+}
+
 export function buildBasicScoutingPrompt(player: PlayerProfile, language: string): string {
   const obs = player.observations;
   const positionsStr = player.positions.join(', ');
@@ -27,7 +32,7 @@ IMPORTANTE:
 - Responde ÚNICAMENTE con un objeto JSON válido, sin markdown, sin explicaciones adicionales
 
 DATOS DEL JUGADOR:
-- Club: ${player.currentClub}
+- Club: ${refLabel(player.currentClub)}
 - Categoría: ${player.currentCategory}
 - Posición(es): ${positionsStr}
 - Pie dominante: ${player.dominantFoot}

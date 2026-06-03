@@ -3,21 +3,40 @@ import { PlayersList } from './features/players/PlayersList';
 import { PlayerDetail } from './features/players/PlayerDetail';
 import { CreatePlayerForm } from './features/players/CreatePlayerForm';
 import { Dashboard } from './features/dashboard/Dashboard';
-import '../src/styles/globals.css';
+import { TeamsList } from './features/teams/TeamsList';
+import { TeamDetail } from './features/teams/TeamDetail';
+import { CreateTeamForm } from './features/teams/CreateTeamForm';
+import { MatchesList } from './features/matches/MatchesList';
+import { MatchDetail } from './features/matches/MatchDetail';
+import { CreateMatchForm } from './features/matches/CreateMatchForm';
 
 type View =
   | { page: 'dashboard' }
   | { page: 'players' }
   | { page: 'player-detail'; id: string }
-  | { page: 'new-player' };
+  | { page: 'new-player' }
+  | { page: 'teams' }
+  | { page: 'team-detail'; id: string }
+  | { page: 'new-team' }
+  | { page: 'matches' }
+  | { page: 'match-detail'; id: string }
+  | { page: 'new-match' };
 
 export default function App() {
   const [view, setView] = useState<View>({ page: 'dashboard' });
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
+  function openRecent(type: 'player' | 'team' | 'match', id: string) {
+    if (type === 'player') setView({ page: 'player-detail', id });
+    if (type === 'team') setView({ page: 'team-detail', id });
+    if (type === 'match') setView({ page: 'match-detail', id });
+  }
+
   const navItems = [
     { id: 'dashboard', label: 'Panel', icon: '▦' },
     { id: 'players',   label: 'Jugadores', icon: '⚽' },
+    { id: 'teams', label: 'Equipos', icon: '🛡' },
+    { id: 'matches', label: 'Partidos', icon: '🏟' },
   ];
 
   return (
@@ -47,7 +66,7 @@ export default function App() {
             <div
               key={item.id}
               className={`sf-nav-item ${view.page === item.id ? 'active' : ''}`}
-              onClick={() => setView({ page: item.id as 'dashboard' | 'players' })}
+              onClick={() => setView({ page: item.id as 'dashboard' | 'players' | 'teams' | 'matches' })}
             >
               <span style={{ fontSize: '1rem' }}>{item.icon}</span>
               {item.label}
@@ -70,6 +89,9 @@ export default function App() {
           <Dashboard
             onGoToPlayers={() => setView({ page: 'players' })}
             onNewPlayer={() => setView({ page: 'new-player' })}
+            onGoToTeams={() => setView({ page: 'teams' })}
+            onGoToMatches={() => setView({ page: 'matches' })}
+            onOpenRecent={openRecent}
           />
         )}
         {view.page === 'players' && (
@@ -89,6 +111,36 @@ export default function App() {
             onCreated={id => setView({ page: 'player-detail', id })}
             onCancel={() => setView({ page: 'players' })}
           />
+        )}
+        {view.page === 'teams' && (
+          <TeamsList
+            onSelectTeam={(id) => setView({ page: 'team-detail', id })}
+            onNewTeam={() => setView({ page: 'new-team' })}
+          />
+        )}
+        {view.page === 'new-team' && (
+          <CreateTeamForm
+            onCreated={(id) => setView({ page: 'team-detail', id })}
+            onCancel={() => setView({ page: 'teams' })}
+          />
+        )}
+        {view.page === 'team-detail' && (
+          <TeamDetail teamId={view.id} onBack={() => setView({ page: 'teams' })} />
+        )}
+        {view.page === 'matches' && (
+          <MatchesList
+            onSelectMatch={(id) => setView({ page: 'match-detail', id })}
+            onNewMatch={() => setView({ page: 'new-match' })}
+          />
+        )}
+        {view.page === 'new-match' && (
+          <CreateMatchForm
+            onCreated={(id) => setView({ page: 'match-detail', id })}
+            onCancel={() => setView({ page: 'matches' })}
+          />
+        )}
+        {view.page === 'match-detail' && (
+          <MatchDetail matchId={view.id} onBack={() => setView({ page: 'matches' })} />
         )}
       </main>
     </div>

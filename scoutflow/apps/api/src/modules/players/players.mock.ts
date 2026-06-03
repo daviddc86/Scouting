@@ -1,8 +1,12 @@
 import { v4 as uuidv4 } from 'uuid';
-import type { PlayerProfile } from '@scoutflow/shared-types';
+import type { EntityRef, PlayerProfile } from '@scoutflow/shared-types';
 
 // In-memory store — replace with MongoDB in production
 const store = new Map<string, PlayerProfile>();
+
+function refName(name: string): EntityRef {
+  return { kind: 'external', name };
+}
 
 // Seed with two example players
 const seed: PlayerProfile[] = [
@@ -15,7 +19,8 @@ const seed: PlayerProfile[] = [
     status: 'basic_report',
     alias: 'El 9 del Rayo B',
     knownName: 'Marcos',
-    currentClub: 'Rayo Vallecano B',
+    currentClub: refName('Rayo Vallecano B'),
+    previousTeams: [],
     currentCategory: '3ª RFEF Grupo 5',
     positions: ['CF'],
     dominantFoot: 'right',
@@ -56,6 +61,7 @@ const seed: PlayerProfile[] = [
       overallPotential: 7,
       recommendationLevel: 'interested',
     },
+    relatedMatches: [],
     videoLinks: [
       {
         id: uuidv4(),
@@ -74,7 +80,8 @@ const seed: PlayerProfile[] = [
     updatedAt: '2024-11-01T12:00:00.000Z',
     status: 'draft',
     alias: 'Pivote AD Alcorcón juvenil',
-    currentClub: 'AD Alcorcón Juvenil A',
+    currentClub: refName('AD Alcorcón Juvenil A'),
+    previousTeams: [refName('CD Leganés Juvenil B')],
     currentCategory: 'División de Honor Juvenil',
     positions: ['CDM', 'CM'],
     dominantFoot: 'both',
@@ -98,6 +105,7 @@ const seed: PlayerProfile[] = [
       overallPotential: 7,
       recommendationLevel: 'monitor',
     },
+    relatedMatches: [],
     videoLinks: [],
     reports: [],
   },

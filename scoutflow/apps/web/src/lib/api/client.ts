@@ -1,5 +1,23 @@
-import type { PlayerProfile, ApiResponse, ReportGenerationRequest, ReportGenerationResult } from '@scoutflow/shared-types';
-import type { CreatePlayerInput, UpdateObservationsInput, AddMatchNoteInput } from '@scoutflow/zod-schemas';
+import type {
+  PlayerProfile,
+  TeamProfile,
+  MatchProfile,
+  ApiResponse,
+  ReportGenerationRequest,
+  ReportGenerationResult,
+} from '@scoutflow/shared-types';
+import type {
+  CreatePlayerInput,
+  UpdatePlayerInput,
+  UpdateObservationsInput,
+  AddMatchNoteInput,
+  VideoLinkInput,
+  UpdateVideoLinkInput,
+  CreateTeamInput,
+  UpdateTeamInput,
+  CreateMatchInput,
+  UpdateMatchInput,
+} from '@scoutflow/zod-schemas';
 
 const BASE_URL = import.meta.env['VITE_API_URL'] ?? 'http://localhost:3001';
 
@@ -32,10 +50,33 @@ export const playersApi = {
       body: JSON.stringify(data),
     }),
 
+  update: (id: string, data: UpdatePlayerInput) =>
+    request<ApiResponse<PlayerProfile>>(`/players/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    }),
+
   updateObservations: (id: string, data: UpdateObservationsInput) =>
     request<ApiResponse<PlayerProfile>>(`/players/${id}/observations`, {
       method: 'PATCH',
       body: JSON.stringify(data),
+    }),
+
+  addVideoLink: (id: string, data: VideoLinkInput) =>
+    request<ApiResponse<PlayerProfile>>(`/players/${id}/video-links`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  updateVideoLink: (id: string, videoId: string, data: UpdateVideoLinkInput) =>
+    request<ApiResponse<PlayerProfile>>(`/players/${id}/video-links/${videoId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    }),
+
+  deleteVideoLink: (id: string, videoId: string) =>
+    request<ApiResponse<PlayerProfile>>(`/players/${id}/video-links/${videoId}`, {
+      method: 'DELETE',
     }),
 
   addMatch: (id: string, data: AddMatchNoteInput) =>
@@ -52,6 +93,26 @@ export const playersApi = {
 
   delete: (id: string) =>
     request<void>(`/players/${id}`, { method: 'DELETE' }),
+};
+
+export const teamsApi = {
+  list: () => request<ApiResponse<TeamProfile[]>>('/teams'),
+  get: (id: string) => request<ApiResponse<TeamProfile>>(`/teams/${id}`),
+  create: (data: CreateTeamInput) =>
+    request<ApiResponse<TeamProfile>>('/teams', { method: 'POST', body: JSON.stringify(data) }),
+  update: (id: string, data: UpdateTeamInput) =>
+    request<ApiResponse<TeamProfile>>(`/teams/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+  delete: (id: string) => request<void>(`/teams/${id}`, { method: 'DELETE' }),
+};
+
+export const matchesApi = {
+  list: () => request<ApiResponse<MatchProfile[]>>('/matches'),
+  get: (id: string) => request<ApiResponse<MatchProfile>>(`/matches/${id}`),
+  create: (data: CreateMatchInput) =>
+    request<ApiResponse<MatchProfile>>('/matches', { method: 'POST', body: JSON.stringify(data) }),
+  update: (id: string, data: UpdateMatchInput) =>
+    request<ApiResponse<MatchProfile>>(`/matches/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+  delete: (id: string) => request<void>(`/matches/${id}`, { method: 'DELETE' }),
 };
 
 // ---- Reports (streaming) ----

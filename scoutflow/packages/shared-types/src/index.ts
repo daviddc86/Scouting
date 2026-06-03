@@ -1,76 +1,58 @@
-// ============================================================
-// SCOUTFLOW — Shared Domain Types
-// ============================================================
-
-// ---- Enums & Literals ----
-
 export type Position =
-  | 'GK'   // Portero
-  | 'CB'   // Central
-  | 'RB'   // Lateral derecho
-  | 'LB'   // Lateral izquierdo
-  | 'CDM'  // Mediocentro defensivo
-  | 'CM'   // Mediocentro
-  | 'CAM'  // Mediapunta
-  | 'RM'   // Extremo derecho
-  | 'LM'   // Extremo izquierdo
-  | 'CF'   // Delantero centro
-  | 'SS';  // Segundo delantero
+  | 'GK'
+  | 'CB'
+  | 'RB'
+  | 'LB'
+  | 'CDM'
+  | 'CM'
+  | 'CAM'
+  | 'RM'
+  | 'LM'
+  | 'CF'
+  | 'SS';
 
 export type Foot = 'right' | 'left' | 'both';
-
-export type ProfileStatus =
-  | 'draft'            // Notas privadas del ojeador
-  | 'basic_report'     // Informe futbolístico exportable (sin datos sensibles)
-  | 'consent_pending'  // Solicitud enviada al club
-  | 'authorized';      // Acceso completo autorizado
-
-export type ReportType =
-  | 'basic_scouting'   // Solo observación futbolística
-  | 'full_profile'     // Perfil completo con contexto
-  | 'comparison'       // Comparativa entre jugadores
-  | 'presentation';    // Carta de presentación para un club
-
 export type RatingScale = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+export type VenueType = 'home' | 'away' | 'neutral';
 
-// ---- Match Observation ----
+export type ProfileStatus = 'draft' | 'basic_report' | 'consent_pending' | 'authorized';
+export type ReportType = 'basic_scouting' | 'full_profile' | 'comparison' | 'presentation';
+
+export type RecommendationLevel = 'discard' | 'monitor' | 'interested' | 'priority' | 'sign_now';
+
+export type EntityRef =
+  | { kind: 'id'; id: string; label?: string }
+  | { kind: 'external'; name: string };
 
 export interface MatchNote {
   id: string;
-  date: string;          // ISO date string
+  date: string;
   opponent: string;
   competition: string;
-  venue: 'home' | 'away' | 'neutral';
+  venue: VenueType;
   minutesPlayed: number;
   rating: RatingScale;
   notes: string;
-  videoLink?: string;    // YouTube / Vimeo / Streamable URL
+  videoLink?: string;
   scoutId: string;
 }
 
-// ---- Scouting Ratings ----
-
 export interface ScoutingRatings {
-  // Technical
   ballControl: RatingScale;
   passing: RatingScale;
   shooting: RatingScale;
   dribbling: RatingScale;
   defending: RatingScale;
   heading: RatingScale;
-  // Physical
   pace: RatingScale;
   stamina: RatingScale;
   strength: RatingScale;
-  // Mental
   positioning: RatingScale;
   vision: RatingScale;
   workRate: RatingScale;
   leadership: RatingScale;
   attitude: RatingScale;
 }
-
-// ---- Scout Observations (always available, no legal restriction) ----
 
 export interface ScoutingObservations {
   technicalNotes: string;
@@ -83,13 +65,10 @@ export interface ScoutingObservations {
   ratings: Partial<ScoutingRatings>;
   matchesObserved: MatchNote[];
   overallPotential: RatingScale;
-  recommendationLevel: 'discard' | 'monitor' | 'interested' | 'priority' | 'sign_now';
+  recommendationLevel: RecommendationLevel;
 }
 
-// ---- Family Context (only when authorized) ----
-
 export interface FamilyContext {
-  // Perceived by the scout — observational, not extracted from documents
   parentBehaviorAtMatches?: string;
   parentBehaviorAtTraining?: string;
   familySupport?: 'none' | 'low' | 'medium' | 'high' | 'excessive';
@@ -103,37 +82,37 @@ export interface FamilyContext {
   additionalContextNotes?: string;
 }
 
-// ---- Authorization / Consent ----
-
 export interface ConsentRecord {
   id: string;
   profileId: string;
-  requestedAt: string;       // ISO date
-  requestedTo: string;       // email of club representative
-  requestedBy: string;       // scoutId
-  consentToken: string;      // unique UUID for the consent link
+  requestedAt: string;
+  requestedTo: string;
+  requestedBy: string;
+  consentToken: string;
   status: 'pending' | 'signed' | 'refused' | 'withdrawn';
   signedAt?: string;
   signedBy?: string;
   ipAddress?: string;
-  consentTextVersion: string; // version of the legal text shown
+  consentTextVersion: string;
 }
 
-// ---- Core Player Profile ----
+export interface PlayerMatchParticipation {
+  match: EntityRef;
+  team?: EntityRef;
+  minutesPlayed?: number;
+  rating?: RatingScale;
+  notes?: string;
+}
 
 export interface PlayerProfile {
   id: string;
-  tenantId: string;            // club or individual scout account
-  createdBy: string;           // scoutId
+  tenantId: string;
+  createdBy: string;
   createdAt: string;
   updatedAt: string;
   status: ProfileStatus;
-
-  // Basic identity — available in all states
-  alias?: string;              // "El 9 del Betis Juvenil" — before knowing real name
-  knownName?: string;          // Name the scout uses before authorization
-
-  // Personal data — only in 'authorized' status
+  alias?: string;
+  knownName?: string;
   personalData?: {
     fullName: string;
     birthDate: string;
@@ -141,29 +120,21 @@ export interface PlayerProfile {
     contact?: string;
     photoUrl?: string;
   };
-
-  // Sporting data — always available
-  currentClub: string;
-  currentCategory: string;     // "3ª RFEF", "Cadete A", "Regional Preferente"...
+  currentClub?: EntityRef;
+  previousTeams: EntityRef[];
+  currentCategory: string;
   positions: Position[];
   dominantFoot: Foot;
-
-  // Federative license — populated by OCR module
   federativeLicense?: {
     number: string;
     federation: string;
     validUntil: string;
     extractedAt: string;
-    confidence: number;        // 0-1 OCR confidence score
+    confidence: number;
   };
-
-  // Core scouting content — always available
   observations: ScoutingObservations;
-
-  // Family context — only in 'authorized' status
   familyContext?: FamilyContext;
-
-  // Media — links only, no file storage
+  relatedMatches: PlayerMatchParticipation[];
   videoLinks: Array<{
     id: string;
     url: string;
@@ -171,8 +142,6 @@ export interface PlayerProfile {
     addedAt: string;
     thumbnail?: string;
   }>;
-
-  // Generated reports
   reports: Array<{
     id: string;
     type: ReportType;
@@ -180,15 +149,57 @@ export interface PlayerProfile {
     title: string;
     fileKey?: string;
   }>;
-
-  // Consent
   consent?: ConsentRecord;
-
-  // Tags for search/filter
   tags: string[];
 }
 
-// ---- Tenant / Account ----
+export interface TeamProfile {
+  id: string;
+  tenantId: string;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+  name: string;
+  city?: string;
+  field?: string;
+  category?: string;
+  coach?: string;
+  usualFormation?: string;
+  mentality?: 'defensive' | 'balanced' | 'offensive' | 'pressing' | 'reactive';
+  styleOfPlay?: string;
+  notes?: string;
+  squadDepth?: 'short' | 'balanced' | 'deep';
+  averageAge?: number;
+  standoutPlayers: EntityRef[];
+  otherPlayers: EntityRef[];
+  relatedMatches: EntityRef[];
+  tags: string[];
+}
+
+export interface MatchProfile {
+  id: string;
+  tenantId: string;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+  date: string;
+  competition: string;
+  venueType?: VenueType;
+  location?: string;
+  score?: string;
+  notes?: string;
+  observations?: string;
+  teams: EntityRef[];
+  standoutPlayers: EntityRef[];
+  players: Array<{
+    player: EntityRef;
+    team?: EntityRef;
+    minutesPlayed?: number;
+    rating?: RatingScale;
+    notes?: string;
+  }>;
+  tags: string[];
+}
 
 export interface ScoutAccount {
   id: string;
@@ -201,13 +212,11 @@ export interface ScoutAccount {
 
 export interface Tenant {
   id: string;
-  name: string;              // club or agency name
+  name: string;
   type: 'club' | 'academy' | 'agency' | 'individual';
   plan: 'free' | 'starter' | 'pro' | 'club';
   createdAt: string;
 }
-
-// ---- API Response wrappers ----
 
 export interface ApiResponse<T> {
   data: T;
@@ -224,8 +233,6 @@ export interface ApiError {
   details?: Record<string, string[]>;
 }
 
-// ---- Report generation ----
-
 export interface ReportGenerationRequest {
   profileId: string;
   type: ReportType;
@@ -238,7 +245,7 @@ export interface ReportGenerationRequest {
 export interface ReportGenerationResult {
   reportId: string;
   title: string;
-  content: string;       // markdown content from LLM
-  fileKey?: string;      // S3 key if exported
+  content: string;
+  fileKey?: string;
   generatedAt: string;
 }

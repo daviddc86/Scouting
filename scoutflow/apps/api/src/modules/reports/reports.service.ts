@@ -5,12 +5,19 @@ import { buildBasicScoutingPrompt } from '../../prompts/basic-scouting-report.pr
 import { logger } from '../../common/logger/logger.js';
 import { v4 as uuidv4 } from 'uuid';
 
+function clubLabel(player: PlayerProfile): string {
+  if (!player.currentClub) return 'Sin club';
+  return player.currentClub.kind === 'id'
+    ? (player.currentClub.label ?? player.currentClub.id)
+    : player.currentClub.name;
+}
+
 // ---- Mock report for development ----
 
 function buildMockReport(player: PlayerProfile): LLMReportResponse {
   return {
     title: `Informe de Scouting — ${player.alias ?? player.knownName ?? 'Jugador'}`,
-    summary: `Jugador observado en ${player.currentClub} (${player.currentCategory}). Perfil con potencial ${player.observations.overallPotential}/10 para las categorías en las que se mueve. Se recomienda continuar el seguimiento.`,
+    summary: `Jugador observado en ${clubLabel(player)} (${player.currentCategory}). Perfil con potencial ${player.observations.overallPotential}/10 para las categorías en las que se mueve. Se recomienda continuar el seguimiento.`,
     sections: [
       {
         heading: 'Análisis Técnico',

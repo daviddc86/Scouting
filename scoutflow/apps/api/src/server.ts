@@ -6,6 +6,8 @@ import rateLimit from '@fastify/rate-limit';
 import { playersRoutes } from './modules/players/players.routes.js';
 import { reportsRoutes } from './modules/reports/reports.routes.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
+import { teamsRoutes } from './modules/teams/teams.routes.js';
+import { matchesRoutes } from './modules/matches/matches.routes.js';
 import { logger } from './common/logger/logger.js';
 
 const app = Fastify({
@@ -36,6 +38,8 @@ app.get('/health', async () => ({ status: 'ok', version: '0.1.0', timestamp: new
 // ---- Routes ----
 await app.register(authRoutes, { prefix: '/api/v1/auth' });
 await app.register(playersRoutes, { prefix: '/api/v1/players' });
+await app.register(teamsRoutes, { prefix: '/api/v1/teams' });
+await app.register(matchesRoutes, { prefix: '/api/v1/matches' });
 await app.register(reportsRoutes, { prefix: '/api/v1/reports' });
 
 // ---- Error handler ----
