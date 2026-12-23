@@ -26,6 +26,10 @@
 - **Servicios locales:** MongoDB y MinIO con Docker Compose (preparados, aún no conectados a la API)
 - **IA:** SDK de Anthropic para informes
 
+## Desarrollo Alternativo
+
+- **Frontend:** Cliente Angular alternativo: github.com/daviddc86/scouting-web
+
 ## Estructura del monorepo
 
 ```
